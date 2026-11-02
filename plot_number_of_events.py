@@ -56,14 +56,14 @@ def plot_events(ax, ev, sigma):
 	s12  = slice(1, 3)    #ABH only has the two middle sigma values
 	#ABH
 	plot_upper_limit(ax, sigma[s12], ev[COL['abh_full']][s12], 'blue', r'ABH full voids',     **fade)
-	plot_upper_limit(ax, sigma[s12], ev[COL['abh_hod']][s12],  'blue', r'ABH HOD void frac',  ls='--', **fade)
-	plot_upper_limit(ax, sigma[s12], ev[COL['abh_obs']][s12],  'blue', r'ABH Obs void frac',  ls=':',  **fade)
+	plot_upper_limit(ax, sigma[s12], ev[COL['abh_hod']][s12],  'blue', r'ABH HOD 0.5$R_v$',  ls='--', **fade)
+	plot_upper_limit(ax, sigma[s12], ev[COL['abh_obs']][s12],  'blue', r'ABH Obs 0.5$R_v$',  ls=':',  **fade)
 	#BNS
 	plot_upper_limit(ax, sigma, ev[COL['bns_full']], 'green', r'BNS full voids',    **fade)
-	plot_upper_limit(ax, sigma, ev[COL['bns_hod']],  'green', r'BNS HOD void frac', ls='--', **fade)
-	plot_upper_limit(ax, sigma, ev[COL['bns_obs']],  'green', r'BNS Obs void frac', ls=':',  **fade)
+	plot_upper_limit(ax, sigma, ev[COL['bns_hod']],  'green', r'BNS HOD 0.5$R_v$', ls='--', **fade)
+	plot_upper_limit(ax, sigma, ev[COL['bns_obs']],  'green', r'BNS Obs 0.5$R_v$', ls=':',  **fade)
 	#PBH
-	ax.plot(sigma, ev[COL['pbh_frac']], 'r--', label=r'PBH void frac')
+	ax.plot(sigma, ev[COL['pbh_frac']], 'r--', label=r'PBH 0.5$R_v$')
 	ax.errorbar(sigma, ev[COL['pbh_frac']], yerr=ev[COL['pbh_frac_err']], fmt='r.')
 	ax.plot(sigma, ev[COL['pbh_full']], 'r-', label=r'PBH full voids')
 	ax.errorbar(sigma, ev[COL['pbh_full']], yerr=ev[COL['pbh_full_err']], fmt='r.')
@@ -74,14 +74,15 @@ fig, axs = plt.subplots(1, len(panels), figsize=(9, 5), sharey=True, layout='con
 axs[0].set_ylabel('BOSS-like\n\\# event / 10yr', fontsize=14)    #newline instead of '\\' (a LaTeX '\\' in a label is fragile)
 
 for ax, p in zip(axs, panels):
-	ev = np.loadtxt(f"sigma_Nabh_Nbns_Npbh_Mmin{p['mmin']:.1f}_Rmin{p['rmin']}_{config}.txt").T
+	#ev = np.loadtxt(f"sigma_Nabh_Nbns_Npbh_Mmin{p['mmin']:.1f}_Rmin{p['rmin']}_{config}.txt").T
+	ev = np.loadtxt(f"sigma_Nabh_Nbns_Npbh_Mmin{p['mmin']:.1f}_{config}.txt").T
 	ev[1:] *= years
 	plot_events(ax, ev, ev[COL['sigma']])
 
 	ax.set_xlabel(r'$\sigma$', fontsize=16)
 	#text in axes coordinates (independent of the broken y scale)
-	ax.text(0.97, 0.16, r"$M_{\rm min} = %g\,M_\odot$" % p['mmin'], transform=ax.transAxes, fontsize=13, ha='right', va='top')
-	ax.text(0.97, 0.08, r"$R_{\rm min} = %g$ Mpc" % p['rmin'],      transform=ax.transAxes, fontsize=13, ha='right', va='top')
+	ax.text(0.97, 0.08, r"$M_{\rm min} = %g\,M_\odot$" % p['mmin'], transform=ax.transAxes, fontsize=13, ha='right', va='top')
+	#ax.text(0.97, 0.08, r"$R_{\rm min} = %g$ Mpc" % p['rmin'],      transform=ax.transAxes, fontsize=13, ha='right', va='top')
 
 #y jump: the axes are shared, so scale, limits and tick locators are common; the cut-out mask and the // marks
 #are per-axes artists, hence one call per panel
@@ -100,5 +101,5 @@ handles, labels = axs[0].get_legend_handles_labels()
 fig.legend(handles, labels, loc='outside upper center', ncols=3, frameon=False,
            prop={'size': 12}, title="ET configuration 2L", title_fontsize=18)
 
-plt.savefig(f"Number_of_events_{config}.pdf", bbox_inches='tight')
+plt.savefig(f"Number_of_events_{config}_noRmin.pdf", bbox_inches='tight')
 plt.show()

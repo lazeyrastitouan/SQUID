@@ -3,8 +3,8 @@ import matplotlib.pyplot as plt
 import matplotlib
 import argparse
 from void_factors import*
-from rate_pfav import rate_pfav
-from plot_shaded import plot_upper_limit
+import rate_pfav as rpf
+from plot_fancy import plot_upper_limit
 from matplotlib.patches import Patch
 
 plt.rc('text', usetex=True)
@@ -59,19 +59,19 @@ for ir, Rv in enumerate(Rvs):
 	for ids, sigma in enumerate(sigmas):
 		#--- Merger rates*Pfav (i.e only localisation criterion)
 		#ABH #even for astro merger rates depend on mmin and sigma as changes Mmax
-		merger_rate_abh_all     = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='median')(Rv)
-		up                      = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='hi')(Rv)
-		down                    = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='lo')(Rv)
+		merger_rate_abh_all     = rpf.rate_pfav_slice(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='median',m_c=1.0,z_min=0.15,z_max=0.43,nz=57)(Rv) #rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='median')(Rv)
+		up                      = rpf.rate_pfav_slice(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='hi',m_c=1.0,z_min=0.15,z_max=0.43,nz=57)(Rv) #rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='hi')(Rv)
+		down                    = rpf.rate_pfav_slice(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='lo',m_c=1.0,z_min=0.15,z_max=0.43,nz=57)(Rv) #rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='lo')(Rv)
 		err_merger_rate_abh_all = np.array([merger_rate_abh_all-down,up-merger_rate_abh_all]) 
 
 		#BNS
-		up                      = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='hi')(Rv)
-		down                    = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='lo')(Rv)
+		up                      = rpf.rate_pfav_slice(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='hi',m_c=1.0,z_min=0.15,z_max=0.43,nz=57)(Rv) #rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='hi')(Rv)
+		down                    = rpf.rate_pfav_slice(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='lo',m_c=1.0,z_min=0.15,z_max=0.43,nz=57)(Rv) #rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='lo')(Rv)
 		merger_rate_bns_all     = (up+down)/2 #no median from catalogs so estimate it like this
 		err_merger_rate_bns_all = np.array([merger_rate_bns_all-down,up-merger_rate_bns_all])
 
 		#EARLY PBH
-		merger_rate_pbh_all     = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='PBH')(Rv)
+		merger_rate_pbh_all     = rpf.rate_pfav_slice(sigma=sigma, m_min=mmin, network=config, channel='PBH',rate_case=None,m_c=1.0,z_min=0.15,z_max=0.43,nz=57)(Rv) #rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='PBH')(Rv)
 		
 	
 		#--- multiply by voids factors
@@ -139,7 +139,7 @@ fig.legend([o[1] for o in order], [o[0] for o in order], loc='outside lower cent
            ncols=3, frameon=False, fontsize=14)
 
 
-fout='Merger_rates_observedVSF_z0p3_ABH_PBH_BNS_'+config+'_Mmin'+str(mmin)+'.pdf'
+fout='Merger_rates_observedVSF_z0p15-0p43_ABH_PBH_BNS_'+config+'_Mmin'+str(mmin)+'.pdf'
 print("Saving figure to " + fout)
 plt.savefig(fout,bbox_inches='tight')
 plt.show()

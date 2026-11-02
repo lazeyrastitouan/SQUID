@@ -14,6 +14,8 @@ import matplotlib.pyplot as plt
 import matplotlib
 import argparse
 import re, pathlib
+from void_factors import*
+from scipy.integrate import simpson
 
 plt.rc('text', usetex=True)
 plt.rc('font', family='serif')
@@ -21,45 +23,24 @@ plt.rc('font', family='serif')
 matplotlib.rc('xtick', labelsize=14)
 matplotlib.rc('ytick', labelsize=14)
 
-
-def RinV(R,fv,cdf,Vfill):
-	'''
-	Multiply total merger rate R by void variables: fraction of component in voids fv, cumulative density function normalized to 1 at R_void, void filling factor
-	'''
-	return R * fv * cdf * Vfill
-
-def err_RinV(R,fv,cdf,Vfill,errR,errfv,errVfill):
-        '''
-        Error propagation for RinV (2D as asymetrical error)
-        errR, errfv have to be 2D arrays
-        '''
-        sRinV_lo = sqrt((errR[0]/R)**2.+(errfv[0]/fv)**2.+(errVfill/Vfill)**2.) * RinV(R,fv,cdf,Vfill)
-        sRinV_hi = sqrt((errR[1]/R)**2.+(errfv[1]/fv)**2.+(errVfill/Vfill)**2.) * RinV(R,fv,cdf,Vfill)
-
-        return vstack((sRinV_lo,sRinV_hi))
-
-def find_nearest(array, value):
-    idx = (abs(array - value)).argmin()
-    return idx
-
 ### ---------- SETUP ---------- ### 
-vol_survey = 8.0 #Gpc^3 DESI BGS
-Ntarget    = 10 #events per 10 years
+vol_survey = 8.02 #Gpc^3 DESI BGS
+vol_tot    = 19.53 
+Ntarget    = 1 #events per 10 years
 Rtarget    = [[50,60,70,80,90],[30,40,50,60,70,80,90]]
 fill              = load('volume_filling_observed_z03.npz')
 vfill             = fill['fv_of_R']
 err_vfill         = fill['err_fv_of_R'] 
 Rv                = fill['R']
+dRv               = Rv[1]-Rv[0]
 rs                = len(Rv)
 err_merger_rate   = array([0,0])
-Rmins             = [49.8,25.7]
+Rmins             = [49.8,29.3]
 Mmins             = [0.5,1.0]
 gal_void_frac     = 0.09
 err_gal_void_frac = array([0.02,0.035]) 
-Pfav_gal          = 0.003
 cdm_void_frac     = 0.15
 err_cdm_void_frac = array([0.05,0.05])
-Pfav_pbh          = 0.01
 
 ### --------- WHAT TO DO --------- ###
 A = False #Fixed scale, all events from all voids larger than this scale, use CDF at scale
@@ -81,11 +62,11 @@ for Rmin in Rmins:
 	if A:
 		f1  = open("hybrid_number_events_of_R_"+str(Mmins[im])+"Msol.txt",'w')
 	
-	#i)  Find the merger rate for astro and early pbh such that N=10/10yr at CDF=1
+	#i)  Find the merger rate for astro and early pbh such that N=Ntarget/10yr at CDF=1
 	filter = Rv>=Rmin
-	int_full = trapz(vfill[filter],Rv[filter])
-	merger_rate_gal_full = Ntarget/(int_full*vol_survey*gal_void_frac*1.0*Pfav_gal)
-	merger_rate_pbh_full = Ntarget/(int_full*vol_survey*cdm_void_frac*1.0*Pfav_pbh) 
+	int_full = simpson(Rv[filter]**2.*vfill[filter],x=Rv[filter]) #we can assum R*Pfav(Rv) follows a squares polynomial
+	merger_rate_gal_full = Ntarget/(int_full*vol_survey/vol_tot*gal_void_frac*1.0)
+	merger_rate_pbh_full = Ntarget/(int_full*vol_survey/vol_tot*cdm_void_frac*1.0) 
 
 	#ii) Compute merger rate for various fraction of voids corresponding to different scales to have the r profile
 	for rt in Rtarget[im]:
@@ -128,12 +109,12 @@ for Rmin in Rmins:
 			idcdf = find_nearest(R_available,rt)
 			cdfs  = loadtxt('CDFs/Rv_CDF_'+str(R_available[idcdf])+'_HamDM_SutDM_SutH_RicDM_RicGal.txt',usecols=(0,1,3,5)).T #Rfrac, DM, gal_hod, gal_obs
 			idvf  = find_nearest(Rv,rt)
-			merger_rate_hod     = merger_rate_gal_full*gal_void_frac*cdfs[2]*vfill[idvf]*Pfav_gal*vol_survey #since multiplied by volume this is actually a number of event per 10 year
-			err_merger_rate_hod = err_RinV(merger_rate_gal_full,gal_void_frac,cdfs[2],vfill[idvf],err_merger_rate,err_gal_void_frac,err_vfill[idvf])*Pfav_gal*vol_survey
-			merger_rate_gal     = merger_rate_gal_full*gal_void_frac*cdfs[3]*vfill[idvf]*Pfav_gal*vol_survey
-			err_merger_rate_gal = err_RinV(merger_rate_gal_full,gal_void_frac,cdfs[3],vfill[idvf],err_merger_rate,err_gal_void_frac,err_vfill[idvf])*Pfav_gal*vol_survey
-			merger_rate_pbh     = merger_rate_pbh_full*cdm_void_frac*cdfs[1]*vfill[idvf]*Pfav_pbh*vol_survey
-			err_merger_rate_pbh = err_RinV(merger_rate_pbh_full,cdm_void_frac,cdfs[1],vfill[idvf],err_merger_rate,err_cdm_void_frac,err_vfill[idvf])*Pfav_pbh*vol_survey
+			merger_rate_hod     = merger_rate_gal_full*gal_void_frac*cdfs[2]*vfill[idvf]*vol_survey/vol_tot 
+			err_merger_rate_hod = err_RinV(merger_rate_gal_full,gal_void_frac,cdfs[2],vfill[idvf],err_merger_rate,err_gal_void_frac,err_vfill[idvf])*vol_survey/vol_tot
+			merger_rate_gal     = merger_rate_gal_full*gal_void_frac*cdfs[3]*vfill[idvf]*vol_survey/vol_tot
+			err_merger_rate_gal = err_RinV(merger_rate_gal_full,gal_void_frac,cdfs[3],vfill[idvf],err_merger_rate,err_gal_void_frac,err_vfill[idvf])*vol_survey/vol_tot
+			merger_rate_pbh     = merger_rate_pbh_full*cdm_void_frac*cdfs[1]*vfill[idvf]*vol_survey/vol_tot
+			err_merger_rate_pbh = err_RinV(merger_rate_pbh_full,cdm_void_frac,cdfs[1],vfill[idvf],err_merger_rate,err_cdm_void_frac,err_vfill[idvf])*vol_survey/vol_tot
 			
 			f2 = "hybrid_number_events_radial_profile_Rv"+str(rt)+"_"+str(Mmins[im])+"Msol"
 			savez(f2,r=cdfs[0],Nhod=merger_rate_hod,err_Nhod=err_merger_rate_hod,Ngal=merger_rate_gal,err_Ngal=err_merger_rate_gal,Npbh=merger_rate_pbh,err_Npbh=err_merger_rate_pbh)

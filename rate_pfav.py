@@ -66,6 +66,17 @@ def rate_pfav(sigma, m_min, network, channel, rate_case=None, m_c=1.0, z=0.3):
     R, P, rtot, M_star = _pfav_z(z, sigma, m_min, network, channel, _case(channel, rate_case), m_c)
     return _make(R, rtot * P, M_star)
 
+def pfav(sigma, m_min, network, channel, rate_case=None, m_c=1.0, z=0.3):
+    """channel: 'PBH', 'BBH' or 'BNS'.  rate_case: required for BBH ('lo', 'median', 'hi') and BNS ('lo', 'hi').
+    z: source redshift, 0.15 to 0.43 (m_c = 1) or 0.3 only (m_c = 5)."""
+    R, P, rtot, M_star = _pfav_z(z, sigma, m_min, network, channel, _case(channel, rate_case), m_c)
+    return _make(R, P, M_star)
+
+def rate(sigma, m_min, network, channel, rate_case=None, m_c=1.0, z=0.3):
+    """channel: 'PBH', 'BBH' or 'BNS'.  rate_case: required for BBH ('lo', 'median', 'hi') and BNS ('lo', 'hi').
+    z: source redshift, 0.15 to 0.43 (m_c = 1) or 0.3 only (m_c = 5)."""
+    R, P, rtot, M_star = _pfav_z(z, sigma, m_min, network, channel, _case(channel, rate_case), m_c)
+    return _make(R, np.array([rtot]*len(R)) , M_star)
 
 def rate_pfav_slice(sigma, m_min, network, channel, rate_case=None, m_c=1.0, z_min=0.15, z_max=0.43, nz=57):
     """Comoving-volume average over z_min < z < z_max of R_tot(z) Pfav(R, z) / (1+z)  [Gpc^-3 yr^-1, observer time].

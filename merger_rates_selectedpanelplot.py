@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import matplotlib
 import argparse
 from void_factors import*
-from rate_pfav import rate_pfav
+import rate_pfav as rpf
 from plot_fancy import plot_upper_limit
 from plot_fancy import add_y_jump
 from matplotlib.patches import Patch
@@ -51,19 +51,19 @@ for ir, Rv in enumerate(Rvs):
 
 	#--- Merger rates*Pfav (i.e only localisation criterion)
 	#ABH #even for astro merger rates depend on mmin and sigma as changes Mmax
-	merger_rate_abh_all     = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='median')(Rv)
-	up                      = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='hi')(Rv)
-	down                    = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='lo')(Rv)
+	merger_rate_abh_all     = rpf.rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='median')(Rv)
+	up                      = rpf.rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='hi')(Rv)
+	down                    = rpf.rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BBH',rate_case='lo')(Rv)
 	err_merger_rate_abh_all = np.array([merger_rate_abh_all-down,up-merger_rate_abh_all]) 
 
 	#BNS
-	up                      = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='hi')(Rv)
-	down                    = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='lo')(Rv)
+	up                      = rpf.rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='hi')(Rv)
+	down                    = rpf.rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='BNS',rate_case='lo')(Rv)
 	merger_rate_bns_all     = (up+down)/2 #no median from catalogs so estimate it like this
 	err_merger_rate_bns_all = np.array([merger_rate_bns_all-down,up-merger_rate_bns_all])
 
 	#EARLY PBH
-	merger_rate_pbh_all     = rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='PBH')(Rv)
+	merger_rate_pbh_all     = rpf.rate_pfav(sigma=sigma, m_min=mmin, network=config, channel='PBH')(Rv)
 		
 	
 	#--- multiply by voids factors

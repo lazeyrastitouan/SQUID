@@ -54,18 +54,12 @@ vfill             = fill['fv_of_R']
 err_vfill         = fill['err_fv_of_R'] 
 Rv                = fill['R']
 rs                = len(Rv)
-Rmins             = [49.8,25.7]
+Rmins             = [49.8,29.3]
 Mmins             = [0.5,1.0]
 gal_void_frac     = 0.09
 err_gal_void_frac = array([0.02,0.035]) 
-Pfav_gal          = 0.003
 cdm_void_frac     = 0.15
 err_cdm_void_frac = array([0.05,0.05])
-Pfav_pbh          = 0.01
-
-### --------- WHAT TO DO --------- ###
-A = False #Fixed scale, all events from all voids larger than this scale, use CDF at scale
-B = False  #For a given void radius, radial profile
 
 #Since the CDF might not have been computed for exactly the same Rs as the VSF, need to find the closest R value of CDF (assum CDF don't vary much with R)
 cdfpath     = pathlib.Path("/Users/titouanlazeyras/Desktop/BICOCCA/SQUID/CDFs/")
@@ -85,10 +79,10 @@ for Rmin in Rmins:
 		if Rv[i]< Rmin:
 			continue
 		#i) Predict number of events from all voids larger than localisation
-		N_gal_in_void.append(RinV(Ntarget, gal_void_frac, 1, vfill[i])*Pfav_gal)
-		err_N_gal_in_void.append(err_RinV(Ntarget, gal_void_frac, 1, vfill[i], array([0,0]), err_gal_void_frac, err_vfill[i])*Pfav_gal)
-		N_pbh_in_void.append(RinV(Ntarget, cdm_void_frac, 1, vfill[i])*Pfav_pbh)
-		err_N_pbh_in_void.append(err_RinV(Ntarget, cdm_void_frac, 1, vfill[i], array([0,0]), err_cdm_void_frac, err_vfill[i])*Pfav_pbh)
+		N_gal_in_void.append(RinV(Ntarget, gal_void_frac, 1, vfill[i]))
+		err_N_gal_in_void.append(err_RinV(Ntarget, gal_void_frac, 1, vfill[i], array([0,0]), err_gal_void_frac, err_vfill[i]))
+		N_pbh_in_void.append(RinV(Ntarget, cdm_void_frac, 1, vfill[i]))
+		err_N_pbh_in_void.append(err_RinV(Ntarget, cdm_void_frac, 1, vfill[i], array([0,0]), err_cdm_void_frac, err_vfill[i]))
 
 	err_N_gal_in_void = array(err_N_gal_in_void).reshape(shape(err_N_gal_in_void)[0],shape(err_N_gal_in_void)[1])
 	err_N_pbh_in_void = array(err_N_pbh_in_void).reshape(shape(err_N_pbh_in_void)[0],shape(err_N_pbh_in_void)[1])

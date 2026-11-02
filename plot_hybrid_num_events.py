@@ -8,7 +8,7 @@ plt.rc('font', family='serif')
 matplotlib.rc('xtick', labelsize=16)
 matplotlib.rc('ytick', labelsize=16)
 
-A = True
+A = False
 B = True
 
 if A:
@@ -47,34 +47,34 @@ if B:
 	
 	fig, axs  = plt.subplots(1,3,figsize=(16,4),sharey=True)
 	plt.subplots_adjust(wspace=0.09)
-	axs[0].set_ylabel(r'events / 10yr',fontsize=14)
+	axs[0].set_ylabel(r'$\frac{\textrm{d}N}{\textrm{d}R_v}$ / 10yr',fontsize=14)
 	
 	axs[0].fill_between(events1_30['r'],events1_30['Nhod']-events1_30['err_Nhod'][0],events1_30['Nhod']+events1_30['err_Nhod'][1],color='blue',alpha=0.5)
 	axs[0].fill_between(events1_30['r'],events1_30['Ngal']-events1_30['err_Ngal'][0],events1_30['Ngal']+events1_30['err_Ngal'][1],color='cyan',alpha=0.5)
 	axs[0].fill_between(events1_30['r'],events1_30['Npbh']-events1_30['err_Npbh'][0],events1_30['Npbh']+events1_30['err_Npbh'][1],color='red',alpha=0.5)
-	axs[0].plot([25.7/30,25.7/30],[1e-4,2],'k:')
-	axs[0].text(0.03,0.6,r'$R_v$ = 30 Mpc/h',fontsize=13)
-	axs[0].text(0.03,0.35,r'$M_{min}$ = 1$M_{\odot}$',fontsize=13)
+	axs[0].plot([29.3/30,29.3/30],[1e-9,1e-4],'k:')
+	axs[0].text(0.03,1.5e-5,r'$R_v$ = 30 Mpc/h',fontsize=13)
+	axs[0].text(0.03,8e-6,r'$M_{min}$ = 1$M_{\odot}$',fontsize=13)
 	
 	axs[1].fill_between(events1['r'],events1['Nhod']-events1['err_Nhod'][0],events1['Nhod']+events1['err_Nhod'][1],color='blue',alpha=0.5)
 	axs[1].fill_between(events1['r'],events1['Ngal']-events1['err_Ngal'][0],events1['Ngal']+events1['err_Ngal'][1],color='cyan',alpha=0.5)
 	axs[1].fill_between(events1['r'],events1['Npbh']-events1['err_Npbh'][0],events1['Npbh']+events1['err_Npbh'][1],color='red',alpha=0.5)
-	axs[1].plot([25.7/60,25.7/60],[1e-4,2],'k:')
-	axs[1].text(0.03,0.6,r'$R_v$ = 60 Mpc/h',fontsize=13)
-	axs[1].text(0.03,0.35,r'$M_{min}$ = 1$M_{\odot}$',fontsize=13)
+	axs[1].plot([29.3/60,29.3/60],[1e-9,1e-4],'k:')
+	axs[1].text(0.03,1.5e-5,r'$R_v$ = 60 Mpc/h',fontsize=13)
+	axs[1].text(0.03,8e-6,r'$M_{min}$ = 1$M_{\odot}$',fontsize=13)
 	
 	axs[2].fill_between(events05['r'],events05['Nhod']-events05['err_Nhod'][0],events05['Nhod']+events05['err_Nhod'][1],color='blue',alpha=0.5,label=r'Astro sims')
 	axs[2].fill_between(events05['r'],events05['Ngal']-events05['err_Ngal'][0],events05['Ngal']+events05['err_Ngal'][1],color='cyan',alpha=0.5,label=r'Astro obs')
 	axs[2].fill_between(events05['r'],events05['Npbh']-events05['err_Npbh'][0],events05['Npbh']+events05['err_Npbh'][1],color='red',alpha=0.5,label=r'PBH')
-	axs[2].plot([49.8/60,49.8/60],[1e-4,2],'k:')
-	axs[2].text(0.03,0.6,r'$R_v$ = 60 Mpc/h',fontsize=13)
-	axs[2].text(0.03,0.35,r'$M_{min}$ = 0.5$M_{\odot}$',fontsize=13)
+	axs[2].plot([49.8/60,49.8/60],[1e-9,1e-4],'k:')
+	axs[2].text(0.03,1.5e-5,r'$R_v$ = 60 Mpc/h',fontsize=13)
+	axs[2].text(0.03,8e-6,r'$M_{min}$ = 0.5$M_{\odot}$',fontsize=13)
 	
 	for ax in axs:
 		ax.set_yscale('log')
 		ax.set_xlabel(r'$r/R_v$',fontsize=14)
 		ax.set_xlim(0,1)
-		ax.set_ylim(2e-4,1.0)
+		ax.set_ylim(3e-8,3e-5)
 	axs[2].legend(loc='lower left',frameon=False,prop={'size':13})
 	plt.savefig("rprofile_hybrid_number_of_events_fixedRv.pdf",bbox_inches='tight')
 	plt.show()

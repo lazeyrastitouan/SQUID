@@ -82,7 +82,7 @@ else:
 	exit("Invalid Mmin")
 
 print("ET configuration: "+config)
-print("Rmin "+str(Rmin)+", Mmin "+str(mmin))
+print("Mmin: "+str(mmin))
 
 #Survey volume BOSS DR12 LOWZ 2.3 Gpc^3
 vol_survey = 3.61 #Gpc^3 BOSSDR11 LOWZ (Nadathur 2016)
@@ -90,10 +90,10 @@ vol_tot    = 19.53 #Gpc^3 Full sky volume for the redshift slice corresponding t
 #void filling factor, same for all components
 fill      = np.load('volume_filling_observed_z03.npz')
 #select relevant part for integral over Rv, i.e. where Rv>=Rmin
-filter    = fill['R']>=Rmin
-vfill     = fill['fv_of_R'][filter]
-err_vfill = fill['err_fv_of_R'][filter] 
-Rv        = fill['R'][filter]
+#filter    = fill['R']>=Rmin
+vfill     = fill['fv_of_R']#[filter]
+err_vfill = fill['err_fv_of_R']#[filter] 
+Rv        = fill['R']#[filter]
 rs        = len(Rv)
 
 #ASTRO
@@ -115,13 +115,15 @@ for file in cdfpath.glob('*.txt'):
 	if match:
 		R_available.append(float(match.group(1)))
 R_available = np.array(R_available)
-#lets find for each Rv the CDF value at fraction of voif f such that f*Rv = Rmin and put it into a table
+#lets find for each Rv the CDF value at fraction of void f such that f*Rv = Rmin and put it into a table
 CDF_DM, CDF_gal_HOD, CDF_gal_obs = [], [], []
 for i in range(rs):
 	idcdf = find_nearest(R_available,Rv[i])
 	cdfs  = np.loadtxt('CDFs/Rv_CDF_'+str(R_available[idcdf])+'_HamDM_SutDM_SutH_RicDM_RicGal.txt',usecols=(0,1,3,5)).T #Rfrac, DM, gal_hod, gal_obs
 	#find fraction at which Rv*f = Rmin
-	idx   = find_nearest(cdfs[0]*Rv[i],Rmin)
+	#idx   = find_nearest(cdfs[0]*Rv[i],Rmin)
+	#find fraction closets Rv[0] to 0.5
+	idx   = find_nearest(cdfs[0],0.5)
 	CDF_DM.append(cdfs[1,idx])
 	CDF_gal_HOD.append(cdfs[2,idx])
 	CDF_gal_obs.append(cdfs[3,idx])
@@ -130,9 +132,10 @@ CDF_gal_HOD = np.array(CDF_gal_HOD)
 CDF_gal_obs = np.array(CDF_gal_obs)
 
 #prepare file to write
-fout = "sigma_Nabh_Nbns_Npbh_Mmin"+str(mmin)+"_Rmin"+str(Rmin)+'_'+config+".txt"
+#fout = "sigma_Nabh_Nbns_Npbh_Mmin"+str(mmin)+"_Rmin"+str(Rmin)+'_'+config+".txt"
+fout = "sigma_Nabh_Nbns_Npbh_Mmin"+str(mmin)+'_'+config+".txt"
 f    = open(fout,'w')
-f.write("#sigma\tNabh full\tNbns full\tNpbh full\terr(Npbhfull)\tNabh hod frac\tNabh obs frac\tNbns hod frac\tNbns obs frac\tNpbhfrac\terr(Npbhfrac)\n")
+f.write("#sigma\tNabh_Rv\tNbns_Rv\tNpbh_Rv\terr(Npbh_Rv)\tNabh_hod_0.5Rv\tNabh_obs_0.5Rv\tNbns_hod_0.5Rv\tNbns_obs_0.5Rv\tNpbh_0.5Rv\terr(Npbh_0.5Rv)\n")
 # loop over sigma
 for sigma in sigmas:
 	### ---------- AVERAGE RxPfav OVER Z SLICE ---------- ###
