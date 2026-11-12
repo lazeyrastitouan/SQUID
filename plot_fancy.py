@@ -33,7 +33,6 @@ def add_y_jump(ax, ymin, ylow, yhigh, ymax, gap=0.5):
 		for y in (y0, y1):
 			ax.plot([x-dx/2, x+dx/2], [y-dy, y+dy], transform=ax.transAxes, color='k', lw=1, clip_on=False, zorder=11)
 
-
 #--- plot upper limits with shaded fading regions below
 def plot_upper_limit(ax, x, upper, color, label, ls='-', marker='',fade_dex=1.0, alpha0=0.5, nlayers=30):
 	"""Solid line at the upper limit, with a shaded region below it that fades to
@@ -45,3 +44,21 @@ def plot_upper_limit(ax, x, upper, color, label, ls='-', marker='',fade_dex=1.0,
 		hi = upper * 10**(-fade_dex*(k+1)/nlayers)
 		a  = alpha0 * (1 - k/nlayers)      # linear fade from alpha0 to ~0
 		ax.fill_between(x, hi, lo, color=color, alpha=a, linewidth=0)
+
+#--- plot upper limits in x with shaded fading regions to the left
+def plot_upper_limit_x(ax, y, upper, color, label, ls='-', marker='', scale='log',fade=1.0, alpha0=0.5, nlayers=30):
+        """Solid line at the upper limit in x, with a shaded region to its left that fades to
+        transparent over `fade_dex` decades (so the x-range is not stretched to tiny values)."""
+        upper = np.asarray(upper, dtype=float)
+        if scale=='linear' and fade is None:
+                fade = 0.3 * np.nanmax(np.abs(upper))
+        ax.plot(upper, y, color=color, ls=ls, marker=marker, lw=1.5, label=label)
+        for k in range(nlayers):
+                if scale=='log':
+                        hi = upper * 10**(-fade*k/nlayers)
+                        lo = upper * 10**(-fade*(k+1)/nlayers)
+                elif scale=='linear':
+                        hi = upper -fade*k/nlayers
+                        lo = upper -fade*(k+1)/nlayers
+                a  = alpha0 * (1 - k/nlayers)      # linear fade from alpha0 to ~0
+                ax.fill_betweenx(y, lo, hi, color=color, alpha=a, linewidth=0)

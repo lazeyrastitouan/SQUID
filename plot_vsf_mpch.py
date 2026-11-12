@@ -6,6 +6,7 @@ import matplotlib
 import argparse
 import sys
 import astropy 
+from plot_fancy import plot_upper_limit_x
 
 plt.rc('text', usetex=True)
 plt.rc('font', family='serif')
@@ -42,35 +43,38 @@ R11   = dr11[0] #cmpc/h
 #Merger localisation from ET projection
 #z=0.3
 zfix03            = '03'
-tab9003           = deg2mpch(array([12.6]),zlo,d_A03.value) #mpc/h
-localisation9003  = array([mean(tab9003)]*2)
-tab0505           = deg2mpch(array([36.5]),zlo,d_A03.value) #mpc/h
-localisation0505  = array([tab0505[0]]*2)
+tab11            = deg2mpch(array([9.1]),zlo,d_A03.value) #mpc/h
+localisation11   = array([mean(tab11)]*2)
+errdl11          = array([35./(1.+zlo),35./(1.+zlo)]) 
+tab0505          = deg2mpch(array([28.4]),zlo,d_A03.value) #mpc/h
+localisation0505 = array([tab0505[0]]*2)
+errdl0505        = array([63./(1.+zlo),63./(1.+zlo)])
+print("1-1Msun:\n Localisation = "+str(localisation11[0])+"Mpch/h, err(dL) = "+str(errdl11[0])+"Mpch/h")
+print("0.5-0.5Msun:\n Localisation = "+str(localisation0505[0])+"Mpch/h, err(dL) = "+str(errdl0505[0])+"Mpch/h")
 
-print(localisation9003)
-print(localisation0505)
+#We want to plot the largest of the two as it is what really determines the localisation
+lim1  = array([max(localisation11[0],errdl11[0])]*2)
+lim05 = array([max(localisation0505[0],errdl0505[0])]*2)
 
 #prepare figure
-plt.figure()
-plt.yscale('log')
-plt.xlabel(r'$R_v$ [Mpc/$h$]', fontsize=17)
-plt.ylabel(r'$N_{\textrm{voids}} \,(> R_v)$',fontsize = 17)
+fig, ax = plt.subplots()
+ax.set_yscale('log')
+ax.set_xlabel(r'$R_v$ [Mpc/$h$]', fontsize=17)
+ax.set_ylabel(r'$N_{\textrm{voids}} \,(> R_v)$',fontsize = 17)
+plot_upper_limit_x(ax,array([0,1e9]),lim1,'black',label=r'$\sigma_{d_L}$ 1-1 $M_\odot$',ls='--',marker='',scale='linear',fade=None, alpha0=0.5, nlayers=30)
+plot_upper_limit_x(ax,array([0,1e9]),lim05,'grey',label=r'$\sigma_{d_L}$0.5-0.5 $M_\odot$',ls=':',marker='',scale='linear',fade=None, alpha0=0.5, nlayers=30)
+ax.text(7,1,r'$z=0.3$', fontsize=14)
 
-plt.text(7,1,r'$z=0.3$', fontsize=14)
-
-plt.ylim(0.7,5000.)
-plt.xlim(5,100)
-plt.plot(R11,dr11[1],marker='o',ls='--',color='blue',label=r'BOSS DR11')
-plt.errorbar(R11,dr11[1],xerr=0.0,yerr=dr11[2],ls='--',fmt='bo')
-plt.plot(R03,cat03[1],marker='o',ls='--',color='teal',label=r'BOSS DR12')
-plt.errorbar(R03,cat03[1],xerr=0.0,yerr=cat03[2],ls='--',marker='o',fmt='teal')
+ax.set_ylim(0.7,5000.)
+ax.set_xlim(5,100)
+ax.plot(R11,dr11[1],marker='o',ls='--',color='blue',label=r'BOSS DR11')
+ax.errorbar(R11,dr11[1],xerr=0.0,yerr=dr11[2],ls='--',fmt='bo')
+ax.plot(R03,cat03[1],marker='o',ls='--',color='teal',label=r'BOSS DR12')
+ax.errorbar(R03,cat03[1],xerr=0.0,yerr=cat03[2],ls='--',marker='o',fmt='teal')
 
 #finalise and save figure
-#plt.plot(localisation5003,[1e-1,1e5],color='k',ls='--',label=r'50\%  area')
-plt.plot(localisation9003,[1e-1,1e5],color='k',ls='--',label=r'1-1 $M_\odot$ 90\% loc.')
-plt.plot(localisation0505,[1e-1,1e5],color='grey',ls=':',label=r'0.5-0.5 $M_\odot$ 90\% loc.')
-#plt.fill_betweenx([1e-1,1e5],localisation5003-slocalisation5003,localisation5003+slocalisation5003,color='k',alpha=0.2)
-#plt.fill_betweenx([1e-1,1e5],localisation9003-slocalisation9003,localisation9003+slocalisation9003,color='k',alpha=0.2)
-plt.legend(loc='upper right',ncol=1, prop={'size':11}, frameon=False)
+#plt.plot(localisation9003,[1e-1,1e5],color='k',ls='--',label=r'1-1 $M_\odot$ 90\% loc.')
+#plt.plot(localisation0505,[1e-1,1e5],color='grey',ls=':',label=r'0.5-0.5 $M_\odot$ 90\% loc.')
+ax.legend(loc='upper right',ncol=1, prop={'size':11}, frameon=False)
 plt.savefig("Nvoids_of_R_detection_area_mpc_z0p3.pdf",bbox_inches='tight')
 plt.show()
