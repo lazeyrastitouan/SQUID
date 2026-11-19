@@ -1,0 +1,6 @@
+Merger rate and event rate for the paper's R(z) fit (R0=14.53 Gpc^-3 yr^-1, kappa=4.4)
+Cosmology: H0 = 68.31 km/s/Mpc, Omega_m = 0.29 (flat LCDM)
+
+Redshift shell   Comoving volume (Gpc^3)   Avg density (Gpc^-3 yr^-1)   N events/yr (whole sky)
+0.15 - 0.43       19.53                      51.46                        750.41
+0.05 - 0.45       23.22                      52.59                        905.20
